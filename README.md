@@ -86,7 +86,7 @@ The most it can cost, said before the run, counts every video as having no capti
 - Sites meet a burst of reads with a bot check. YouTube is read two videos at a time, 15 s apart (about 240 videos an hour). The first bot check or rate limit stops the run: nothing new starts, what was already pulled is still heard, and the closing line says how many were left. Run the same command an hour or more later and it takes only those.
 - Sound is heard as English: each request names English. Captions are read in the video's own language.
 - The pulls run 12 at once, under `nice` and `ionice` so they wait for the rest of the machine; one video may take up to 5 minutes before it is given up, and the listing up to 10.
-- yt-dlp's own needs apply: for YouTube it may want a JavaScript runtime (see `yt-dlp --help`, `--js-runtimes`).
+- yt-dlp's own needs apply. Without a JavaScript runtime, yt-dlp warns that reading YouTube is deprecated and some formats may be missing (captions still came through without one); it uses deno by default, so install deno, or name another runtime with `--js-runtimes` in yt-dlp's own config file.
 - The first Ctrl-C stops the run cleanly (the reads under way end, the files written stay); a second quits at once.
 
 ## Tests
