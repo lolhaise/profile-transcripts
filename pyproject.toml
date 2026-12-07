@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "profile-transcripts"
+version = "0.1.0"
+description = "Every video on a profile, a channel or a playlist as text: its captions when it has them, else its sound heard by a speech-to-text service, under a cost cap."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = ["yt-dlp>=2026.8.19"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+profile-transcripts = "profile_transcripts.__main__:main"
+
+[tool.setuptools]
+packages = ["profile_transcripts"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
