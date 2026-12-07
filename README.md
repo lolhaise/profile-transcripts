@@ -43,7 +43,7 @@ export GROQ_API_KEY=...        # or DEEPINFRA_API_KEY, or OPENAI_API_KEY, or non
 python -m profile_transcripts "https://www.example.com/playlist?list=EXAMPLE" --out ./transcripts --max-usd 2 --most 100
 ```
 
-It prints one line before it starts (the count, the most it can cost, the cap), one line for each request it pays for, and a closing line with what it did. The files go in a folder of the profile's own:
+It prints one line before it starts (the count, the most it can cost, the cap), one line for each request it pays for, a closing line with what it did, and one line for each video that got no file, with why. The files go in a folder of the profile's own:
 
 ```
 transcripts/example-EXAMPLE/
@@ -64,21 +64,21 @@ Example title | https://www.example.com/watch?v=vid00000001 | 42 s | the video's
 Options:
 
 - `--out DIR`: where the files go (required).
-- `--max-usd N`: the most the run may pay, in US dollars (default 1). `0` reads captions only.
+- `--max-usd N`: the most the run may pay, in US dollars (default 1). With `0` it pays for nothing, so only videos with captions get a file.
 - `--most N`: the most videos one run takes (default 5000).
 
 ## What it costs, and how the cap works
 
-Captions cost nothing. A video without captions is paid for by the length of its sound: its sound is cut to a 16 kHz mono mp3, short videos are glued into chunks of up to 14 minutes with a second of silence between them, and each chunk is one request. On a run of more than one chunk, the first chunk is heard again at 2x and then 1.5x speed; if the faster reading keeps 90% of the words, the rest of the run is heard at that speed, which costs half or two thirds as much.
+Captions cost nothing. A video without captions is paid for by the length of its sound: its sound is cut to a 16 kHz mono mp3, videos are glued together with a second of silence between two, into chunks of up to 28 minutes of sound, and each chunk is one request. On a run of more than one chunk, the first chunk is heard at 1x, then again at 2x, and at 1.5x if 2x lost words; the fastest that keeps 90% of the 1x reading's words is used for the rest of the run, which then costs half or two thirds as much, and if neither does, the run stays at 1x.
 
-The most it can cost, said before the run, counts every video as having no captions, at 1x, plus that check. The cap is checked before each request is sent: once a request would take the run past it, that request and every one after it are not sent, and those videos are named in the failures. The files already written stay, and the same command with a higher `--max-usd` hears only the rest.
+The most it can cost, said before the run, counts every video as having no captions, at 1x, plus that check; a video whose length the listing does not give counts as a minute. The cap is checked before each request is sent, at the list prices above: once a request would take the run past it, that request and every one after it are not sent, and those videos are named in the failures. The files already written stay, and the same command with a higher `--max-usd` hears only the rest.
 
 ## What it never does
 
 - It never writes a video or its sound to the disk: yt-dlp streams the sound into ffmpeg and the mp3 stays in memory. A site that only serves a video's sound in pieces yt-dlp would have to save first fails for that video, in words.
 - It never runs without a cap.
 - It never prints the key, never writes it to a file, and never hands it to yt-dlp or ffmpeg: they run with PATH, LANG and HOME alone.
-- It never signs in to a site: every site is read signed out.
+- It never signs in to a site: it hands yt-dlp no cookies and no account, so every site is read signed out. (yt-dlp's `--cookies` writes the cookie file back after each call, and this tool runs up to 12 calls at once, so one file passed through would be rewritten under itself; sign-in is left out instead.)
 
 ## Limits
 
@@ -96,7 +96,7 @@ venv/bin/pip install ".[test]"
 venv/bin/python -m pytest -q
 ```
 
-The tests stand in a fake yt-dlp and a fake speech-to-text service; they need ffmpeg, never the network, and send nothing anywhere.
+The tests stand in a fake yt-dlp and a fake speech-to-text service, never touch the network and send nothing anywhere. Most of them use ffmpeg to make a second of test sound and are skipped where it is not installed; the end-to-end test stands in ffmpeg too.
 
 ## Where it comes from
 
